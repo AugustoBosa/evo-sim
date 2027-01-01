@@ -48,6 +48,7 @@ O código e os comentários estão em português.
 | `src/cores.ts` | Cor por espécie, dieta, idade ou energia (as duas últimas calculadas na placa), e a legenda |
 | `src/graficos.ts`, `src/replay.ts` | Gráficos no tempo; história de uma linhagem, num corpo que se transforma |
 | `src/guarda.ts`, `src/colecao.ts` | Mundo e criaturas guardados no navegador |
+| `src/guia.ts` | Guia e suporte na tela, com os custos lidos do próprio código |
 | `src/idioma.ts` | Português e inglês |
 | `testar.mjs` | Todos os testes e medições |
 

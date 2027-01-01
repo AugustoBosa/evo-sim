@@ -9,6 +9,7 @@ import { esquecerCriatura, guardarCriatura, type Guardada, lerColecao } from './
 import { cabem, COMIDAS, criarEco, type Eco, lerRetrato, REGIOES, type Ser, type Volta } from './eco';
 import { diagrama } from './ficha';
 import { criarGraficos } from './graficos';
+import { criarGuia } from './guia';
 import { abrirArquivo, comprimir, fixar, gravarVaga, type Guardado, lerVaga, pedirVez, type Vaga } from './guarda';
 import { lingua, local, t, trocarLingua } from './idioma';
 import { type Camera, criarPele, type Tintas } from './peleGpu';
@@ -31,10 +32,11 @@ const mira = el<HTMLCanvasElement>('canvas', { className: 'mira' }), ficha = el(
 const pele = criarPele(placa.device, tela), cena = criarCena(placa.device, pele);
 const retratar = criarRetratista(placa), novasArvores = () => criarArvores(retratar, (id) => { const s = eco?.lugares.find((x) => x?.id === id); if (s) { selecionar(s); aproximarDela(); } });
 let arvores = novasArvores(), graficos = criarGraficos(), replay = criarReplay(placa);
+const manual = criarGuia();
 void placa.device.lost.then(() => raiz.append(el('p', { className: 'aviso parou', role: 'alert' }, 'A placa de vídeo parou. Recarregue a página: o mundo volta de onde foi guardado.')));
 const faixa = el('div', { className: 'faixa', hidden: true, role: 'status' }); // o que o toque no mapa faz agora
 const guia = el('section', { className: 'guia', hidden: true });
-raiz.append(tela, mira, rotulos, faixa, guia, ficha, painel, fps, arvores.dlg, graficos.dlg, replay.dlg);
+raiz.append(tela, mira, rotulos, faixa, guia, ficha, painel, fps, arvores.dlg, graficos.dlg, replay.dlg, manual.dlg);
 
 // ---- ficha da criatura escolhida ----
 const retratoVivo = el<HTMLCanvasElement>('canvas', { className: 'vivo-retrato', width: 600, height: 420 }), pele2 = criarPele(placa.device, retratoVivo), cena2 = criarCena(placa.device, pele2);
@@ -458,7 +460,7 @@ function desenharPainel() {
   }
   if (modo === 'Multidão') meu = [el('p', {}, 'Corpos sorteados ao acaso. Arraste para andar e use a roda do mouse para aproximar.'), el('div', { className: 'par' }, ...[300, 1000, 3000].map((n) => { const b = el('button', { onclick: () => { quantos = n; ir('Multidão'); } }, num(n)); b.setAttribute('aria-pressed', String(n === quantos)); return b; }))];
   const idioma = el('button', { lang: lingua() === 'pt' ? 'en' : 'pt-BR', onclick: () => { trocarLingua(); arvores.dlg.replaceWith((arvores = novasArvores()).dlg); graficos.dlg.replaceWith((graficos = criarGraficos()).dlg); replay.dlg.replaceWith((replay = criarReplay(placa)).dlg); pausar(pausa); mostrarGuia(!guia.hidden); pintarBichos(); recado.textContent = !minhaVez ? t(outraAba) : eco && eco === substituto ? t(naoAbriu) : ''; void guardar(); selecionar(escolhida); desenharPainel(); if (emGrade()) montar(); } }, lingua() === 'pt' ? 'English' : 'Português');
-  const topo = el('header', {}, el('h1', {}, modo === 'Mundo' ? 'evo-sim' : 'Oficina de corpos'), idioma);
+  const topo = el('header', {}, el('h1', {}, modo === 'Mundo' ? 'evo-sim' : 'Oficina de corpos'), el('button', { onclick: () => manual.abrir() }, 'Guia e suporte'), idioma);
   if (modo === 'Mundo') painel.replaceChildren(topo, ...meu, grupo('Oficina de corpos', el('p', {}, 'Veja o que os genes conseguem formar. O mundo fica parado e continua quando você voltar.'), abas));
   else painel.replaceChildren(topo, el('button', { className: 'forte', onclick: () => ir('Mundo') }, 'Voltar ao mundo'), abas, ...meu, ...vista);
   painel.querySelectorAll<HTMLDetailsElement>('details').forEach((d) => { d.open = abertos.includes(d.querySelector('summary')!.textContent); });

@@ -48,6 +48,7 @@ Code and comments are in Portuguese.
 | `src/cores.ts` | Color by species, diet, age or energy (the last two computed on the GPU), and its legend |
 | `src/graficos.ts`, `src/replay.ts` | Charts over time; the story of a lineage, in one body that transforms |
 | `src/guarda.ts`, `src/colecao.ts` | World and creatures saved in the browser |
+| `src/guia.ts` | On-screen guide and support, with costs read from the code itself |
 | `src/idioma.ts` | Portuguese and English |
 | `testar.mjs` | All tests and measurements |
 
