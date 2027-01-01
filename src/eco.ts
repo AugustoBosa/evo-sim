@@ -830,13 +830,19 @@ export async function criarEco(placa: { device: GPUDevice; placa: string }, n: n
   const passo = (pipe: GPUComputePipeline, usa: number[], vezes: () => number) => ({ pipe, vezes, g: grupo(pipe, usa) });
   const etapa = { contarC: novo('contarC'), espalharC: novo('espalharC'), sentir: novo('sentir'), difundir: novo('difundir'), pensar: novo('pensar'), atacar: novo('atacar'), comer: novo('comer'), viver: novo('viver'), brotar: novo('brotar') };
   const vivas = () => Math.ceil(b.topo / 16), comidas = () => Math.ceil(NC / 256), celulas = () => Math.ceil((G * G) / 256);
+  // A grade da comida percorre todos os pedaços, há gente ou não: metade do passo na placa. Comida não anda, então
+  // ela é refeita um passo em cada quatro. O que mudou no meio aparece no máximo 3 passos depois; quem come confere o pedaço real.
+  let refazer = true;
   const fazerFila = () => [
-    passo(b.vizinhos.limpar, [0, 4], celulas), passo(etapa.contarC, [0, 4, 7], comidas), ...b.vizinhos.somar.map(([pipe, vezes], k) => passo(pipe, k === 1 ? [0, 5] : [0, 4, 5], () => vezes)), passo(etapa.espalharC, [0, 4, 6, 7, 8], comidas),
+    ...[passo(b.vizinhos.limpar, [0, 4], celulas), passo(etapa.contarC, [0, 4, 7], comidas), ...b.vizinhos.somar.map(([pipe, vezes], k) => passo(pipe, k === 1 ? [0, 5] : [0, 4, 5], () => vezes)), passo(etapa.espalharC, [0, 4, 6, 7, 8], comidas)].map((e) => ({ ...e, grade: true })),
     passo(etapa.sentir, [0, 1, 2, 3, 5, 6, 12, 13, 14, 15, 16, 20], () => Math.ceil(b.topo / 64)), passo(etapa.difundir, [0, 18, 19], celulas), passo(etapa.pensar, [0, 1, 2, 3, 9, 16, 17, 18, 19], vivas), passo(etapa.atacar, [0, 1, 2, 3, 9, 10, 14, 15, 16], vivas),
     passo(etapa.comer, [0, 1, 2, 3, 5, 6, 7, 8, 9, 12, 13], vivas), passo(etapa.viver, [0, 1, 2, 3, 7, 8, 9, 10, 14], vivas), passo(etapa.brotar, [0, 7, 8, 10, 12, 13, 20], () => Math.ceil(NC / 512)),
   ];
   let fila = fazerFila();
-  b.extra = (p) => { for (const e of fila) { p.setPipeline(e.pipe); p.setBindGroup(0, e.g); p.dispatchWorkgroups(e.vezes()); } };
+  b.extra = (p) => {
+    const grade = refazer || b.passo % 4 === 0; refazer = false;
+    for (const e of fila) { if (!grade && 'grade' in e) continue; p.setPipeline(e.pipe); p.setBindGroup(0, e.g); p.dispatchWorkgroups(e.vezes()); }
+  };
   const nascer = novo('nascer'), semear = novo('plantar'), marcar = novo('marcar'), achar = novo('achar');
   const novidades = [passo(novo('avisar'), [0, 3, 9, 21, 22, 23], vivas), passo(novo('contarComida'), [0, 7, 8, 23], () => Math.ceil(NC / 4096))];
   // uma tarefa avulsa, com a lista de ordens que ela lê
@@ -993,6 +999,7 @@ export async function criarEco(placa: { device: GPUDevice; placa: string }, n: n
     },
     // O mundo inteiro neste instante, para guardar. A cópia da placa e o que muda na CPU são tirados juntos, antes de qualquer espera; o resto é montado aos poucos.
     async retrato(): Promise<Blob> {
+      refazer = true;
       const topo = b.topo, guardados = paraGuardar(topo), dentro: [GPUBuffer, number, number][] = [], quem = new Int32Array(pop * 3);
       let q = 0;
       for (const s of lugares) if (s) { quem.set([s.id, s.slot, ninho[s.slot * 4 + 3] ? ninho[s.slot * 4 + 2] - n * NN : 0], q); q += 3; }

@@ -191,7 +191,7 @@ function guardar(e = eco ?? pausado): Promise<boolean> {
     semCopia.set(e, vezes); guardouEm = passo;
     await gravarVaga('atual', { arq, n, passo, pop, semCopia: vezes }); estragada = -1;
     if (e === eco) lembrete.hidden = vezes < LEMBRAR;
-    await (fixo ??= fixar());
+    fixo ??= fixar(); // sem esperar: o Firefox pergunta a quem usa, e sem resposta nada mais seria guardado
     cada = Math.max(CADA, Math.ceil((performance.now() - t0) / 500) * 10);
     const hora = new Date().toLocaleTimeString(local(), { hour: '2-digit', minute: '2-digit' });
     recado.textContent = cada > CADA ? t('Guardado neste navegador às {0}. Mundo grande: guarda de novo a cada {1} segundos.', hora, cada) : t('Guardado neste navegador às {0}.', hora);
@@ -550,7 +550,7 @@ function quadro(agora: number) {
     const col = COL(), x = ((k % col) + 0.5) * PASSO, y = (Math.floor(k / col) + 0.93) * PASSO;
     (r as HTMLElement).style.transform = `translate(${((x - c.x) * c.esc + tela.width / 2) / d}px, ${((y - c.y) * c.esc + tela.height / 2) / d}px) translate(-50%, -50%)`;
   });
-  if (++quadros && agora - marca > 1000) { fps.textContent = `${Math.round((quadros * 1000) / (agora - marca))} FPS, ${eco ? t('{0} vivas', num(eco.pop)) : t('{0} corpos', num(bichos.n))}${pausa && eco ? `, ${t('pausado')}` : andouDesde / 60 / ((agora - marca) / 1000) < ritmo * 0.9 ? `, ${t('velocidade {0}x', num(andouDesde / 60 / ((agora - marca) / 1000), 1))}` : ''}`; andouDesde = 0; ajustar((agora - marca) / quadros); quadros = 0; marca = agora; }
+  if (++quadros && agora - marca > 1000) { fps.textContent = `${Math.round((quadros * 1000) / (agora - marca))} FPS, ${eco ? t('{0} vivas', num(eco.pop)) : t('{0} corpos', num(bichos.n))}${pausa && eco ? `, ${t('pausado')}` : andouDesde / 60 / ((agora - marca) / 1000) < ritmo * 0.9 ? `, ${t('velocidade {0}x', num(andouDesde / 60 / ((agora - marca) / 1000), 1))} (${placa.placa})` : ''}`; andouDesde = 0; ajustar((agora - marca) / quadros); quadros = 0; marca = agora; }
   if (bichos.erros.length) fps.textContent = bichos.erros[0];
   requestAnimationFrame(quadro);
 }
