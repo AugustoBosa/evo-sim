@@ -666,7 +666,7 @@ try {
   await cdp('Page.enable');
   const [largura, altura] = (process.env.TELA ?? '1440x900').split('x').map(Number);
   await cdp('Emulation.setDeviceMetricsOverride', { width: largura, height: altura, deviceScaleFactor: 1, mobile: false });
-  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage['evo-sim:lingua'] ??= 'pt'; } catch {}" }); // os testes procuram os botões em português
+  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage['evo-sim:lingua'] ??= 'pt'; } catch {} if (globalThis.StorageManager) { StorageManager.prototype.persisted = async () => false; StorageManager.prototype.persist = () => new Promise(() => {}); }" }); // os testes procuram os botões em português; e, como no Firefox, a pergunta sobre guardar dados pode ficar sem resposta
   await cdp('Page.navigate', { url });
   await espera(1500);
 
