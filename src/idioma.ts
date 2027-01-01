@@ -16,7 +16,7 @@ export const t = (pt: string, ...v: (string | number)[]) => (atual === 'pt' ? pt
 
 const EN: Record<string, string> = {
   // avisos
-  'Este navegador não abriu a placa de vídeo (WebGPU). Use o Chrome ou o Edge atualizados.': 'This browser could not open the graphics card (WebGPU). Use an up-to-date Chrome or Edge.',
+  'Este navegador não abriu a placa de vídeo (WebGPU). Use o Chrome, o Edge ou o Firefox atualizados.': 'This browser could not open the graphics card (WebGPU). Use an up-to-date Chrome, Edge or Firefox.',
   'A placa de vídeo parou. Recarregue a página: o mundo volta de onde foi guardado.': 'The graphics card stopped. Reload the page: the world comes back from its last save.',
   'Este mundo ainda não foi guardado.': 'This world has not been saved yet.',
   'Outra aba já guarda o mundo. O desta aba não será guardado.': 'Another tab is already saving the world. The one in this tab will not be saved.',

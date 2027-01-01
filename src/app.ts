@@ -27,7 +27,7 @@ let grade: [string, Genes][] = [], nitidez = 1; // nitidez: pontos desenhados po
 let area = { x: 0, y: 0, l: 1, a: 1 }; // parte da tela livre do painel, em pixels do canvas
 
 const tela = el<HTMLCanvasElement>('canvas'), rotulos = el('div', { className: 'rotulos' }), painel = el('aside'), fps = el('span', { className: 'fps' });
-const placa = await abrirPlaca().catch((e: Error) => { raiz.append(el('p', { className: 'aviso' }, 'Este navegador não abriu a placa de vídeo (WebGPU). Use o Chrome ou o Edge atualizados.')); throw e; });
+const placa = await abrirPlaca().catch((e: Error) => { raiz.append(el('p', { className: 'aviso' }, 'Este navegador não abriu a placa de vídeo (WebGPU). Use o Chrome, o Edge ou o Firefox atualizados.')); throw e; });
 const mira = el<HTMLCanvasElement>('canvas', { className: 'mira' }), ficha = el('aside', { className: 'ficha', hidden: true });
 const pele = criarPele(placa.device, tela), cena = criarCena(placa.device, pele);
 const retratar = criarRetratista(placa), novasArvores = () => criarArvores(retratar, (id) => { const s = eco?.lugares.find((x) => x?.id === id); if (s) { selecionar(s); aproximarDela(); } });
@@ -550,7 +550,7 @@ function quadro(agora: number) {
     const col = COL(), x = ((k % col) + 0.5) * PASSO, y = (Math.floor(k / col) + 0.93) * PASSO;
     (r as HTMLElement).style.transform = `translate(${((x - c.x) * c.esc + tela.width / 2) / d}px, ${((y - c.y) * c.esc + tela.height / 2) / d}px) translate(-50%, -50%)`;
   });
-  if (++quadros && agora - marca > 1000) { fps.textContent = `${Math.round((quadros * 1000) / (agora - marca))} FPS, ${eco ? t('{0} vivas', num(eco.pop)) : t('{0} corpos', num(bichos.n))}${pausa && eco ? `, ${t('pausado')}` : andouDesde / 60 / ((agora - marca) / 1000) < ritmo * 0.9 ? `, ${t('velocidade {0}x', num(andouDesde / 60 / ((agora - marca) / 1000), 1))} (${placa.placa})` : ''}`; andouDesde = 0; ajustar((agora - marca) / quadros); quadros = 0; marca = agora; }
+  if (++quadros && agora - marca > 1000) { fps.textContent = `${Math.round((quadros * 1000) / (agora - marca))} FPS, ${eco ? t('{0} vivas', num(eco.pop)) : t('{0} corpos', num(bichos.n))}${pausa && eco ? `, ${t('pausado')}` : andouDesde / 60 / ((agora - marca) / 1000) < ritmo * 0.9 ? `, ${t('velocidade {0}x', num(andouDesde / 60 / ((agora - marca) / 1000), 1))}${placa.placa && ` (${placa.placa})`}` : ''}`; andouDesde = 0; ajustar((agora - marca) / quadros); quadros = 0; marca = agora; }
   if (bichos.erros.length) fps.textContent = bichos.erros[0];
   requestAnimationFrame(quadro);
 }

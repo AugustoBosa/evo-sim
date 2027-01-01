@@ -26,7 +26,7 @@ A world starts with a single kind of cell. On its own, through natural selection
 
 The world is stored in your browser and continues when you come back. The previous one and the creatures you kept stay too. Clearing the site data erases everything: to keep a copy, use **Save world**.
 
-> **Needs WebGPU.** Tested in Chrome and Edge, on Windows. Without it, the site says so and does not open the world.
+> **Needs WebGPU.** Tested in Chrome, Edge and Firefox, on Windows. Without it, the site says so and does not open the world.
 
 ## For developers
 

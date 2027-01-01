@@ -389,7 +389,7 @@ export async function abrirPlaca() {
   if (!ad) throw new Error('sem WebGPU');
   const { maxStorageBufferBindingSize, maxBufferSize, maxTextureDimension2D } = ad.limits; // mundo grande passa dos limites padrão
   const device = await ad.requestDevice({ requiredLimits: { maxStorageBufferBindingSize, maxBufferSize, maxTextureDimension2D } });
-  return { device, placa: `${ad.info.vendor} ${ad.info.architecture}` };
+  return { device, placa: `${ad.info.vendor} ${ad.info.architecture}`.trim() };
 }
 
 // Os programas da física, compilados uma vez por placa: cada retrato, oficina e mundo usa os mesmos

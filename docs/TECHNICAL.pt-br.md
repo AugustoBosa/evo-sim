@@ -82,7 +82,7 @@ Com 300 mil lugares e cerca de 88 mil criaturas complexas vivas, numa RTX 3050 d
 
 O jogo inteiro na Intel integrada, por um minuto: 27 a 37 quadros por segundo com 100 mil lugares (30 mil vivas, mundo entre 0,14 e 0,6 da velocidade normal) e 9 a 29 com 300 mil (90 mil vivas, 0,03 a 0,1). Acima do limite do painel, 600 mil lugares com cerca de 179 mil vivas rodaram 5 minutos na RTX 3050 a 31 a 36 quadros por segundo, maior pausa de 200 ms e mundo entre 0,11 e 0,34.
 
-Os testes da página passam no Chrome e no Edge, no Windows. Não testado: Firefox, Safari, Linux e celular real.
+Os testes da página passam no Chrome e no Edge, no Windows. Passaram também no Firefox 162, sem janela, com o ajuste `dom.webgpu.allow-in-parent`; em janela normal, sem ajuste, o jogo rodou a 60 quadros por segundo com 8 mil vivas (20 mil lugares) e a 36 a 40 com 26 mil (100 mil lugares). Não testado: Safari, Linux e celular real.
 
 ## Publicar
 
