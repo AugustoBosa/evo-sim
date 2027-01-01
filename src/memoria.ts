@@ -1,12 +1,18 @@
-// Memória para mundos grandes: nada aqui copia tudo para crescer, nem percorre tudo para achar um lugar.
+// Memória para mundos grandes: no Chrome, nada aqui copia tudo para crescer; em nenhum navegador se percorre tudo para achar um lugar.
 import { DO_MEMBRO, ESCALARES, type Genes, MODELOS, type Membro } from './corpo';
 
-// Lista de números que cresce sem copiar: o navegador reserva o endereço e só ocupa o que se usa.
-const RESERVA = 2 ** 32;
+// Lista de números que cresce. O Chrome e o Edge reservam o endereço e só ocupam o que se usa: lá ela cresce sem copiar.
+// O Firefox ocupa a reserva inteira na hora (dez listas de 4 GB derrubaram um PC): fora do Chrome, a reserva é o dobro do uso, e passar dela copia.
+const RESERVA = 'userAgentData' in navigator ? 2 ** 32 : 0; // só existe no Chrome e parentes
 export function area(itens: number, reserva = RESERVA): ArrayBuffer {
-  for (let r = reserva; ; r /= 2) try { return new (ArrayBuffer as unknown as new (n: number, o: { maxByteLength: number }) => ArrayBuffer)(itens, { maxByteLength: r }); } catch (e) { if (r <= itens * 2) throw e; }
+  for (let r = Math.max(reserva, itens * 2); ; r /= 2) try { return new (ArrayBuffer as unknown as new (n: number, o: { maxByteLength: number }) => ArrayBuffer)(itens, { maxByteLength: r }); } catch (e) { if (r <= itens * 2) throw e; }
 }
-export const esticar = (a: ArrayBuffer, bytes: number) => (a as unknown as { resize(n: number): void }).resize(bytes);
+// Devolve a lista maior. Se ela for outra, quem olhava a antiga tem de passar a olhar a nova.
+export function esticar(a: ArrayBuffer, bytes: number): ArrayBuffer {
+  const v = a as unknown as { maxByteLength: number; resize(n: number): void };
+  if (bytes <= v.maxByteLength) { v.resize(bytes); return a; }
+  const maior = area(bytes); new Uint8Array(maior).set(new Uint8Array(a)); return maior;
+}
 
 // números de 0 a n-1, tirados sempre do menor para o maior
 export function criarMonte(n: number, vale: (k: number) => boolean = () => true) {
@@ -70,7 +76,7 @@ export class Genomas {
   set(id: number, g: Genes) { this.por(id, tamanho(g), (o) => { escreverGenoma(g, this.d, o); }); }
   private por(id: number, t: number, escreve: (o: number) => void) {
     const o = this.pedacos.pegar(t);
-    if (this.pedacos.fim * 4 > this.mem.byteLength) esticar(this.mem, Math.ceil(this.pedacos.fim * 4 / 2 ** 24 + 1) * 2 ** 24);
+    if (this.pedacos.fim * 4 > this.mem.byteLength) { const m = esticar(this.mem, Math.ceil(this.pedacos.fim * 4 / 2 ** 24 + 1) * 2 ** 24); if (m !== this.mem) this.d = new Float32Array(this.mem = m); }
     escreve(o); this.onde.set(id, o);
   }
   delete(id: number) {

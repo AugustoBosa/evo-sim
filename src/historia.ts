@@ -43,7 +43,11 @@ export class Historia {
   mae = this.lista(0); nasceu = this.lista(1); morreu = this.lista(2); motivo = new Uint8Array(this.areas[3]); geracao = this.lista(4); especie = this.lista(5);
   private filha = this.lista(6); private irma = this.lista(7); private segura = this.lista(8); // filha mais nova, irmã anterior, motivos para guardar o genoma
 
-  private crescer(ate: number) { this.cap = Math.max(ate, Math.min(this.cap * 2, this.cap + 2 ** 18)); this.areas.forEach((a, k) => esticar(a, this.cap * (k === 3 ? 1 : 4))); }
+  private crescer(ate: number) { this.cap = Math.max(ate, Math.min(this.cap * 2, this.cap + 2 ** 18)); const novas = this.areas.map((a, k) => esticar(a, this.cap * (k === 3 ? 1 : 4))); if (novas.some((a, k) => a !== this.areas[k])) { this.areas = novas; this.olhar(); } }
+  private olhar() {
+    this.mae = this.lista(0); this.nasceu = this.lista(1); this.morreu = this.lista(2); this.motivo = new Uint8Array(this.areas[3]); this.geracao = this.lista(4); this.especie = this.lista(5);
+    this.filha = this.lista(6); this.irma = this.lista(7); this.segura = this.lista(8);
+  }
   nascer(g: Genes, mae: number, passo: number, chamada?: string) {
     if (this.n >= this.cap) this.crescer(this.n + 1);
     const id = this.n++, e = this.classificar(g, mae, passo, chamada);

@@ -666,7 +666,7 @@ try {
   await cdp('Page.enable');
   const [largura, altura] = (process.env.TELA ?? '1440x900').split('x').map(Number);
   await cdp('Emulation.setDeviceMetricsOverride', { width: largura, height: altura, deviceScaleFactor: 1, mobile: false });
-  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage['evo-sim:lingua'] ??= 'pt'; } catch {} if (globalThis.StorageManager) { StorageManager.prototype.persisted = async () => false; StorageManager.prototype.persist = () => new Promise(() => {}); }" }); // os testes procuram os botões em português; e, como no Firefox, a pergunta sobre guardar dados pode ficar sem resposta
+  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage['evo-sim:lingua'] ??= 'pt'; } catch {} if (globalThis.StorageManager) { StorageManager.prototype.persisted = async () => false; StorageManager.prototype.persist = () => new Promise(() => {}); }" + (modo === 'tela' && args[0] !== 'aguentar' ? ' delete Navigator.prototype.userAgentData;' : '') }); // os testes procuram os botões em português; e, como no Firefox, a pergunta sobre guardar dados pode ficar sem resposta e a memória reservada é pouca (memoria.ts)
   await cdp('Page.navigate', { url });
   await espera(1500);
 
@@ -750,6 +750,8 @@ try {
     await botao('Acompanhar uma viva', 'dialog');
     ok('acompanhar leva ao mundo', !(await arvore()) && (await ficha()));
     await naPagina("app.selecionar(null)"); await naPagina('app.ritmo(0)'); await espera(800);
+    const listas = process.env.SITE ? null : await naPagina(`(async () => { const { Historia } = await import('/src/historia.ts'), { MODELOS } = await import('/src/corpo.ts'), h = new Historia(), g = MODELOS[1][1], n = 20000; for (let k = 0; k < n; k++) h.nascer(g, k, k * 2); let certas = 0; for (let k = 1; k <= n; k++) if (h.mae[k] === k - 1 && h.nasceu[k] === (k - 1) * 2 && h.geracao[k] === k - 1 && h.genomas.has(k)) certas++; const reserva = h.areas.reduce((s, a) => s + a.maxByteLength, h.genomas.mem.maxByteLength), uso = h.areas.reduce((s, a) => s + a.byteLength, h.genomas.mem.byteLength); return { certas, igual: JSON.stringify(h.genomas.ler(n)) === JSON.stringify(h.genomas.ler(1)), reservaMB: Math.round(reserva / 2 ** 20), usoMB: Math.round(uso / 2 ** 20), dobro: reserva <= uso * 2 }; })()`);
+    if (listas) ok('fora do Chrome, as listas crescem sem perder nada e sem reservar demais', listas.certas === 20000 && listas.igual && listas.dobro, JSON.stringify(listas));
     ok('nada fica preso na memória ao fechar', await naPagina(`(() => { const h = app.eco.historia, g = new Set(); for (const s of app.eco.lugares) if (s) for (let k = s.id; k && !g.has(k); k = h.mae[k]) g.add(k); return g.size === h.genomas.size; })()`));
     // guardar sozinho e voltar
     const quem = 'JSON.stringify([app.eco.b.passo, app.eco.pop, app.eco.nascimentos, app.eco.historia.especies.map((e) => e.nome)])', pronto = async () => { for (let k = 0; k < 100 && !(await naPagina('!!window.app?.eco').catch(() => false)); k++) await espera(200); await naPagina('app.ritmo(0)'); await espera(500); };
