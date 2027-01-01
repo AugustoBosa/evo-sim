@@ -33,7 +33,7 @@ jobs:
       - run: npm test -- corpos
         env:
           CHROME: google-chrome
-          CHROME_FLAGS: --no-sandbox --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --use-angle=swiftshader
+          CHROME_FLAGS: --no-sandbox --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --use-angle=swiftshader --disable-gpu-watchdog --disable-dev-shm-usage
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
