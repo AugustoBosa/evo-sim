@@ -1,0 +1,15 @@
+node_modules/
+dist/
+
+# interno (não publicar)
+.claude/
+CLAUDE.md
+AGENTS.md
+DESIGN.md
+PRODUCT.md
+.graphifyignore
+graphify-out/
+/prototipos/
+/docs/*
+!/docs/TECHNICAL*.md
+!/docs/img/
