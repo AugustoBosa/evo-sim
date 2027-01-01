@@ -640,7 +640,8 @@ async function medirCorpos(tamanhos) {
 
 try {
   let porta;
-  for (let k = 0; k < 100 && !porta; k++) { await espera(100); porta = await readFile(join(perfil, 'DevToolsActivePort'), 'utf8').then((t) => t.split('\n')[0], () => null); }
+  for (let k = 0; k < 600 && !porta && chrome.exitCode === null; k++) { await espera(100); porta = await readFile(join(perfil, 'DevToolsActivePort'), 'utf8').then((t) => t.split('\n')[0], () => null); }
+  if (!porta) throw new Error(`o Chrome não abriu a porta de testes (saída: ${chrome.exitCode ?? chrome.signalCode ?? 'ainda aberto'})`);
   const url = modo === 'tela' || (modo === 'corpos' && args[0] === 'fotos') ? `${base}/` : modo === 'foto' ? `${base}/${args[1] ?? ''}` : `${base}/vazio`;
   const alvo = await (await fetch(`http://127.0.0.1:${porta}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(alvo.webSocketDebuggerUrl);
