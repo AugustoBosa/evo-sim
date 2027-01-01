@@ -35,7 +35,8 @@ const vite = await createServer({
 });
 await vite.listen();
 const base = process.env.SITE ?? `http://127.0.0.1:${vite.httpServer.address().port}`; // SITE=http://… usa outro servidor, como o do `npm run preview`
-const chrome = spawn(CHROME, ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${perfil}`,
+// o Edge entra sozinho com a conta do Windows, até em perfil novo, e traz as extensões dela: desligado
+const chrome = spawn(CHROME, ['--headless=new', '--no-first-run', '--disable-extensions', '--disable-sync', '--disable-features=msImplicitSignin', '--remote-debugging-port=0', `--user-data-dir=${perfil}`,
   process.argv.includes('integrada') ? '--force_low_power_gpu' : '--force_high_performance_gpu', '--window-size=1440,900', ...EXTRAS, ...(['escala', 'aguentar'].some((a) => process.argv.includes(a)) ? ['--enable-webgpu-developer-features', '--enable-precise-memory-info'] : []), 'about:blank'], { stdio: 'ignore' });
 
 // ---- dentro da página ----
@@ -718,11 +719,12 @@ try {
     const tecla = async (key, code) => { for (const type of ['keyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code }); await espera(400); };
     const ficha = () => naPagina("!document.querySelector('.ficha').hidden"), arvore = () => naPagina("document.querySelector('dialog').open"), titulo = () => naPagina("document.querySelector('dialog h1').textContent");
     for (let k = 0; k < 100 && !(await naPagina('!!window.app?.eco').catch(() => false)); k++) await espera(200);
+    setInterval(() => void cdp('Page.bringToFront').catch(() => {}), 1000).unref(); // o Edge abre uma aba dele na frente, a qualquer momento, e aba escondida não anima
     if (args[0] !== 'mexer') {
     await naPagina('app.ritmo(20)'); await espera(15000); await naPagina('app.ritmo(0)'); await espera(500);
     await naPagina('app.selecionar(app.eco.lugares.find((s) => s && s.geracao > 1))'); await espera(500);
     // a câmera anda a cada leitura da placa: com a máquina ocupada, demora mais. Espera chegar, até 15 s
-    const chegou = await naPagina(`(async () => { const t0 = performance.now(), s = app.escolhida, [cx, cy] = [362 + (innerWidth - 362 - 300) / 2, innerHeight / 2]; let d = Infinity; while (performance.now() - t0 < 15000) { const [x, y] = await app.eco.onde(s.slot), p = app.naTela(x, y); d = Math.hypot(p[0] - cx, p[1] - cy); if (d < 5) break; await new Promise((r) => setTimeout(r, 50)); } return { falta: Math.round(d), ms: Math.round(performance.now() - t0) + 500 }; })()`);
+    const chegou = await naPagina(`(async () => { const t0 = performance.now(), s = app.escolhida, [cx, cy] = [362 + (innerWidth - 362 - 300) / 2, innerHeight / 2]; let d = Infinity; while (performance.now() - t0 < 15000) { const [x, y] = await app.eco.onde(s.slot), p = app.naTela(x, y); d = Math.hypot(p[0] - cx, p[1] - cy); if (d < 5) break; await new Promise((r) => setTimeout(r, 50)); } return { falta: +d.toFixed(1), ms: Math.round(performance.now() - t0) + 500 }; })()`);
     ok('a câmera chega à criatura escolhida', chegou.falta < 5, JSON.stringify(chegou));
     const id = await naPagina('app.escolhida.id'), meio = [362 + (1440 - 362 - 300) / 2, 450];
     await botao('Fechar', '.ficha');

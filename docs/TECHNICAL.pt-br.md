@@ -79,7 +79,9 @@ Tempo por quadro com o mapa inteiro na tela e cerca de mil criaturas vivas: 3 a 
 
 Com 300 mil lugares e cerca de 88 mil criaturas complexas vivas, numa RTX 3050 de notebook, por 10 minutos com painel, ficha e gravação: 36 a 39 quadros por segundo, maior pausa de 83 ms e mundo entre 0,42 e 0,64 da velocidade normal. Na Intel integrada, um passo desse mundo leva 63 ms, contra 18 ms na RTX 3050.
 
-Não testado: Firefox, Safari, Linux e celular real.
+O jogo inteiro na Intel integrada, por um minuto: 27 a 37 quadros por segundo com 100 mil lugares (30 mil vivas, mundo entre 0,14 e 0,6 da velocidade normal) e 9 a 29 com 300 mil (90 mil vivas, 0,03 a 0,1). Acima do limite do painel, 600 mil lugares com cerca de 179 mil vivas rodaram 5 minutos na RTX 3050 a 31 a 36 quadros por segundo, maior pausa de 200 ms e mundo entre 0,11 e 0,34.
+
+Os testes da página passam no Chrome e no Edge, no Windows. Não testado: Firefox, Safari, Linux e celular real.
 
 ## Publicar
 

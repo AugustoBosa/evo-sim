@@ -79,7 +79,9 @@ Frame time with the whole map on screen and about a thousand living creatures: 3
 
 With 300,000 slots and about 88,000 complex creatures alive, on a laptop RTX 3050, for 10 minutes with panel, creature card and saving on: 36 to 39 frames per second, longest pause of 83 ms and the world at 0.42 to 0.64 of normal speed. On the integrated Intel, one step of that world takes 63 ms, against 18 ms on the RTX 3050.
 
-Not tested: Firefox, Safari, Linux and real phones.
+The whole game on the integrated Intel, for one minute: 27 to 37 frames per second with 100,000 slots (30,000 alive, world at 0.14 to 0.6 of normal speed), and 9 to 29 with 300,000 (90,000 alive, 0.03 to 0.1). Above the panel's limit, 600,000 slots with about 179,000 alive ran for 5 minutes on the RTX 3050 at 31 to 36 frames per second, longest pause of 200 ms and the world at 0.11 to 0.34.
+
+The page tests pass in Chrome and Edge, on Windows. Not tested: Firefox, Safari, Linux and real phones.
 
 ## Publishing
 

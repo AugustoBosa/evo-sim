@@ -26,7 +26,7 @@ Um mundo começa com uma célula. Sozinha, pela seleção natural, ela ganha bra
 
 O mundo fica guardado no seu navegador e continua quando você volta. O anterior e as criaturas guardadas também ficam. Limpar os dados do site apaga tudo: para ter uma cópia, use **Salvar mundo**.
 
-> **Precisa de WebGPU.** Testado só no Chrome. Sem isso, o site avisa e não abre o mundo.
+> **Precisa de WebGPU.** Testado no Chrome e no Edge, no Windows. Sem isso, o site avisa e não abre o mundo.
 
 ## Para programadores
 
