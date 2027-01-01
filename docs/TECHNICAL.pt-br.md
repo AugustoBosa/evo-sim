@@ -83,7 +83,7 @@ Não testado: Firefox, Safari, Linux e celular real.
 
 ## Publicar
 
-Cada envio para `main` confere os corpos, compila e publica no GitHub Pages (`.github/workflows/deploy.yml`). O GitHub não tem placa de vídeo e o teste do mundo é lento demais lá: rode `npm test` na sua máquina antes de enviar.
+Cada envio para `main` confere a física dos corpos, compila e publica no GitHub Pages (`.github/workflows/deploy.yml`). O GitHub não tem placa de vídeo: lá o desenho não funciona e o teste do mundo é lento demais. Por isso, rode `npm test` na sua máquina antes de enviar.
 
 ## Licenças de dependências
 

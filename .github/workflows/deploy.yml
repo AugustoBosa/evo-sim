@@ -29,11 +29,11 @@ jobs:
           cache: npm
       - run: npm ci
       # sem placa de vídeo aqui: o Chrome faz o WebGPU por software
-      # o mundo é lento demais assim: rode `npm test` numa máquina com placa antes de enviar
-      - run: npm test -- corpos
+      # ele não desenha, e o mundo é lento demais assim: rode `npm test` numa máquina com placa antes de enviar
+      - run: npm test -- corpos sem-desenho
         env:
           CHROME: google-chrome
-          CHROME_FLAGS: --no-sandbox --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --use-angle=swiftshader --disable-gpu-watchdog --disable-dev-shm-usage
+          CHROME_FLAGS: --no-sandbox --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --use-angle=swiftshader
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:

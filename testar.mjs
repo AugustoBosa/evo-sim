@@ -1,6 +1,6 @@
 // Testes e medições num Chrome sem janela. Tudo aqui é independente: dá para rodar vários ao mesmo tempo.
 //   node testar.mjs                      confere corpos e mundo (o que o GitHub roda antes de publicar)
-//   node testar.mjs corpos               confere os corpos (forma, física e locomoção)
+//   node testar.mjs corpos [sem-desenho] confere os corpos (forma, física e locomoção)
 //   node testar.mjs mundo [parte]        confere o mundo: energia, fome, bocas, sobrevivência, sentidos, ataque, registro, guardar, mexer (partes 0 a 8)
 //   node testar.mjs tela [mundo|mexer]   usa a página com mouse e teclado de verdade: ficha, árvores, guardar, oficina, inglês; e as ferramentas de mexer no mundo, a coleção e salvar em arquivo
 //   node testar.mjs corpos fotos pasta [zoom] [raioX]   um retrato de cada modelo
@@ -39,7 +39,7 @@ const chrome = spawn(CHROME, ['--headless=new', '--no-first-run', '--remote-debu
   process.argv.includes('integrada') ? '--force_low_power_gpu' : '--force_high_performance_gpu', '--window-size=1440,900', ...EXTRAS, ...(['escala', 'aguentar'].some((a) => process.argv.includes(a)) ? ['--enable-webgpu-developer-features', '--enable-precise-memory-info'] : []), 'about:blank'], { stdio: 'ignore' });
 
 // ---- dentro da página ----
-async function conferirCorpos() {
+async function conferirCorpos(comDesenho) {
   const [C, { abrirPlaca, criarBichos, tamanhoMundo, LADO }, { criarPele }] = await Promise.all(['corpo', 'corpoGpu', 'peleGpu'].map((m) => import(`/src/${m}.ts`)));
   const { F, L, NOS, NT, JUNTAS, PARES, MODELOS, misturar, mutar, sortear, gravarCorpo } = C;
   const saida = [], ok = (nome, v, info) => saida.push({ ok: !!v, nome, info }), placa = await abrirPlaca();
@@ -90,8 +90,8 @@ async function conferirCorpos() {
     ok('forças internas somam zero', Math.max(...centro) < 0.02, { maiorVelocidade: +Math.max(...centro).toExponential(1) });
     b.fechar();
   }
-  // 4. a pele de cada corpo é uma mancha só: desenha a silhueta e conta os pedaços
-  {
+  // 4. a pele de cada corpo é uma mancha só: desenha a silhueta e conta os pedaços. O Chrome sem placa do GitHub calcula, mas não desenha
+  if (comDesenho) {
     // casas largas: o braço mais comprido não entra na foto da vizinha
     const CASA = 300, total = 4000, por = 100, tela = new OffscreenCanvas(CASA * 10, CASA * 10), pele = criarPele(placa.device, tela), P = 15 * LADO, W = P * 10;
     let partidos = 0, vazios = 0; const culpados = []; // os corpos que falharem saem inteiros no recado, para poder repetir
@@ -688,7 +688,7 @@ try {
   } else if (modo === 'mundo' && args[0] === 'medir') console.table(await chamar(medirMundo, args.some((a) => +a) ? args.map(Number).filter(Boolean) : [300, 1000, 3000], args.includes('complexas')));
   else if (modo === 'conferir' || modo === 'corpos' || (modo === 'mundo' && !['rodar', 'evoluir', 'disputa', 'falta', 'olhos', 'caca'].includes(args[0]))) {
     const diz = (l) => { for (const t of l) { console.log(t.ok ? 'ok   ' : 'FALHA', t.nome, t.info ? JSON.stringify(t.info) : ''); if (!t.ok) process.exitCode = 1; } };
-    if (modo !== 'mundo') diz(await chamar(conferirCorpos));
+    if (modo !== 'mundo') diz(await chamar(conferirCorpos, !args.includes('sem-desenho')));
     if (modo !== 'corpos') for (const p of args[0] ? [+args[0]] : [0, 1, 2, 3, 4, 5, 6, 7, 8]) diz(await chamar(conferirMundo, p));
   } else if (modo === 'tela' && args[0] === 'aguentar') {
     // o jogo inteiro num mundo enorme, com painel, cores, ficha e gravação: quadros desenhados por segundo, maior pausa e memória, por trecho

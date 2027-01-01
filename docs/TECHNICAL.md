@@ -83,7 +83,7 @@ Not tested: Firefox, Safari, Linux and real phones.
 
 ## Publishing
 
-Every push to `main` checks the bodies, builds and publishes to GitHub Pages (`.github/workflows/deploy.yml`). GitHub has no graphics card and the world test is too slow there: run `npm test` on your machine before pushing.
+Every push to `main` checks the physics of the bodies, builds and publishes to GitHub Pages (`.github/workflows/deploy.yml`). GitHub has no graphics card: drawing does not work and the world test is too slow there, so run `npm test` on your machine before pushing.
 
 ## Dependency licenses
 
